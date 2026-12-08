@@ -7,7 +7,7 @@ Las cifras que pide la guía se copian aquí; el anexo de evidencias las referen
 
 ### ✎ Parte 0: versiones y Compose 2.x
 
-El 8 de diciembre volví a ejecutar los comandos de versiones. Las versiones coinciden con las que anoté en la E1 del día 3, pero el estado del contenedor había cambiado: después del reinicio aparecía parado. Esta fue la salida de hoy:
+El 8 de diciembre volví a ejecutar los comandos para comprobar las versiones. Son las mismas que apunté en la E1 del día 3, pero esta vez el contenedor de Oracle estaba parado después de reiniciar el equipo. La salida fue:
 
 ```text
 Python 3.12.16
@@ -18,41 +18,41 @@ CONTAINER ID   IMAGE                                                COMMAND     
 24355ec38065   container-registry.oracle.com/database/free:latest   "/bin/bash -c $SCRIP…"   6 weeks ago   Exited (255) 26 minutes ago   0.0.0.0:1521->1521/tcp, [::]:1521->1521/tcp   oralab-26ai
 ```
 
-Para el proyecto uso Python 3.12.16 en el entorno virtual; en el Mac tengo instalado Python 3.15.2. También vi que el contenedor `oralab-26ai` existe, pero estaba parado cuando hice la comprobación.
+Para el proyecto estoy usando Python 3.12.16 en el entorno virtual, aunque en el Mac tengo instalado Python 3.15.2. También comprobé que `oralab-26ai` sigue existiendo, pero estaba detenido.
 
-La guía pide Compose 2.x porque el proyecto usa `docker compose` (con espacio), que es el plugin actual de Docker. La versión antigua era un programa aparte y no admite `--wait`, que el Makefile usa para esperar a que PostgreSQL y Mailpit estén listos. Además, el proyecto usa `compose.yaml` y opciones como `depends_on` con `service_healthy`. Yo tengo la versión 5.5.0, así que cumplo de sobra el requisito de usar Compose 2.x o posterior.
+La guía pide Compose 2.x porque el proyecto y el Makefile usan `docker compose`, con espacio. La versión antigua era otro programa y no tiene la opción `--wait`, que sirve para esperar a que PostgreSQL y Mailpit estén listos. El proyecto también usa `compose.yaml` y la opción `service_healthy`. Mi versión es la 5.5.0, así que cumple ese requisito.
 
 ### ✎ A.7: copiar código de una IA o dejar que haga los commits
 
-Por lo que entendí de la política, puedo usar código sugerido por una IA sin que me baje la nota si lo ejecuto, explico con mis palabras qué hace, declaro para qué lo usé y adjunto el código y el prompt en `docs/lab2-ia.md`. Si un agente hace mis commits, en cambio, me descuentan el mayor valor entre el 35 % de la nota y 3 puntos. Por ejemplo, si saco un 9,0 en la rúbrica, se me quedaría en 5,85 aunque pueda explicar el trabajo.
+Yo entiendo que puedo usar código que me sugiera una IA si lo ejecuto, explico con mis palabras qué hace, digo para qué lo usé y adjunto el código y el prompt en `docs/lab2-ia.md`. Si cumplo esas condiciones, no me descuentan puntos. En cambio, si un agente hace mis commits, me descuentan el mayor valor entre el 35 % de la nota y 3 puntos. Por ejemplo, con un 9,0 de rúbrica, se me quedaría en 5,85 aunque supiera explicar el trabajo.
 
-A mí me parece razonable que lo distingan así: puedo pedir ayuda con una parte del código, pero tengo que comprobarla y saber explicarla. Los commits son los cambios que presento como decisiones mías; si los hace un agente, ya no queda igual de claro que yo haya hecho el trabajo. La idea es poder defender lo que entrego, no dejar de usar herramientas.
+Me parece que la diferencia está en quién se hace responsable del resultado. Puedo pedir ayuda con código, pero luego tengo que probarlo y saber explicar qué hace. Los commits, en cambio, muestran los cambios que hice y las decisiones que tomé. Si los hace un agente, cuesta más demostrar que el trabajo es mío.
 
 ### ✎ B.3: reglas de negocio de `reservar` y `cancelar`
 
-Al probar la API fui apuntando qué condición hace que rechace la petición y qué respuesta devuelve.
+Fui probando distintas peticiones con `curl` y apunté los errores que devuelve la API.
 
 **Al reservar:**
 
-- 422 «Especialidad desconocida»: solo acepta `cardiologia`, `dermatologia` y `medicina_general`. Lo probé con `pediatria`.
-- 422 «Faltan datos del paciente»: el nombre y el teléfono no pueden estar vacíos. Lo probé dejando vacío el nombre.
-- 422 «Teléfono no válido»: al quitar los espacios y el `+` inicial, el teléfono debe quedar formado solo por dígitos y tener al menos nueve. Lo probé con `123`.
-- 422 «Fecha no válida»: la fecha debe tener formato ISO 8601, `AAAA-MM-DDTHH:MM:SS`. Lo probé poniendo `mañana`.
-- 422 «No se puede reservar en el pasado»: la cita tiene que ser posterior a la hora actual. Lo probé con una fecha pasada.
-- 422 «La consulta no abre en fin de semana»: solo se puede reservar de lunes a viernes. Lo probé con un sábado.
-- 422 «Las citas empiezan cada 15 minutos»: los minutos tienen que ser múltiplos de 15 y los segundos, cero. Lo probé con las 12:10.
-- 422 «Fuera del horario de consulta»: la hora tiene que estar entre las 08:00 y las 19:30, incluidos esos dos límites. Probé las 07:45 y las 19:45; las dos dieron este error.
-- 409 «No hay profesionales libres»: si todos los profesionales de esa especialidad ya tienen una cita activa a esa hora, la API no acepta otra. Lo probé reservando dermatología tres veces para la misma hora: las dos primeras dieron 201 y la tercera, 409.
-- Cuando la reserva sí se acepta, responde 201. Cardiología dura 45 minutos; dermatología y medicina general, 30.
-- El servicio asigna el primer profesional disponible según el orden de su identificador. Para decidir si está libre, comprueba si tiene una cita activa que empiece exactamente a esa hora.
+- 422 «Especialidad desconocida»: solo acepta `cardiologia`, `dermatologia` y `medicina_general`. Lo comprobé enviando `pediatria`.
+- 422 «Faltan datos del paciente»: el nombre y el teléfono no pueden estar vacíos. Lo comprobé dejando vacío el nombre.
+- 422 «Teléfono no válido»: al quitar los espacios y el `+` inicial, solo puede quedar un número formado por dígitos y con al menos nueve cifras. Lo comprobé con `123`.
+- 422 «Fecha no válida»: la fecha tiene que ir en formato ISO 8601, `AAAA-MM-DDTHH:MM:SS`. Lo comprobé enviando `mañana`.
+- 422 «No se puede reservar en el pasado»: la cita tiene que ser en el futuro. Lo comprobé usando una fecha pasada.
+- 422 «La consulta no abre en fin de semana»: solo se puede reservar de lunes a viernes. Lo comprobé con un sábado.
+- 422 «Las citas empiezan cada 15 minutos»: los minutos tienen que ser múltiplos de 15 y los segundos tienen que ser cero. Lo comprobé con las 12:10.
+- 422 «Fuera del horario de consulta»: la hora tiene que estar entre las 08:00 y las 19:30, incluidos esos límites. Probé las 07:45 y las 19:45; las dos peticiones devolvieron este error.
+- 409 «No hay profesionales libres»: si ya están ocupados todos los profesionales de esa especialidad para esa hora, no se puede reservar. Lo comprobé haciendo tres reservas de dermatología a la misma hora: las dos primeras se aceptaron y la tercera devolvió 409.
+- Cuando todo está bien, la reserva devuelve 201. Cardiología dura 45 minutos; dermatología y medicina general duran 30.
+- Para asignar profesional, el servicio los mira por orden de identificador y elige el primero que no tenga una cita activa que empiece justo a esa hora.
 
 **Al cancelar:**
 
-- 404 «La cita no existe»: no se encuentra una cita con ese identificador. Lo probé con la cita 999.
-- 409 «La cita ya estaba cancelada»: no se puede cancelar otra vez una cita cancelada. Lo probé cancelando dos veces.
-- 409 «La cita ya ha pasado»: no se puede cancelar una cita cuya hora de inicio ya pasó. No he podido probarlo desde la API porque tampoco me deja crear una cita en el pasado.
-- 409 «Solo se puede cancelar con 24 horas de antelación»: si faltan menos de 24 horas para la cita, no permite cancelarla. Lo probé con una cita para el día siguiente.
-- Si la cancelación se acepta, responde 204 y no devuelve contenido.
+- 404 «La cita no existe»: no se encuentra la cita con ese identificador. Lo comprobé con la cita 999.
+- 409 «La cita ya estaba cancelada»: no se puede cancelar otra vez una cita que ya está cancelada. Lo comprobé intentando cancelarla dos veces.
+- 409 «La cita ya ha pasado»: no se puede cancelar una cita que ya empezó. No he podido probarlo desde la API porque tampoco me deja crear una cita en el pasado.
+- 409 «Solo se puede cancelar con 24 horas de antelación»: si faltan menos de 24 horas para la cita, no se puede cancelar. Lo comprobé con una cita para el día siguiente.
+- Si la cancelación funciona, la API responde 204 y no devuelve contenido.
 
 ### ✎ B.4: mapa de componentes y flechas rojas
 
@@ -68,13 +68,69 @@ flowchart LR
     linkStyle 4 stroke:#d33,stroke-width:3px
 ```
 
-Me salen tres flechas rojas: la conexión a PostgreSQL, el envío por SMTP a Mailpit y la consulta al reloj del sistema. Las dos primeras necesitan servicios externos y la hora puede cambiar aunque yo no cambie el código. Ahora mismo `ServicioCitas` crea esas dependencias por su cuenta. Por eso una prueba no puede pasarle una base de datos, un servidor de correo o un reloj falsos; si no arranco Docker, la prueba falla al intentar usar los servicios reales. Esto se resolverá al separar e inyectar las dependencias en la Parte G.
+En el dibujo me salen tres flechas rojas: la de PostgreSQL, la de Mailpit por SMTP y la del reloj del sistema. Las dos primeras dependen de servicios externos y la hora puede cambiar aunque yo no toque el código.
+
+El problema para probar `reservar` es que `ServicioCitas` crea esas dependencias directamente. Así, una prueba no puede pasarle una base de datos, un servidor de correo o un reloj falsos. Si no arranco Docker, la prueba intenta usar los servicios reales y falla. En la Parte G separaré esas dependencias para poder sustituirlas en las pruebas.
+
+### ✎ C.1: línea base de SonarQube Cloud (rama `main`, 8 de diciembre, evidencia E4)
+
+| Medida | Valor | Qué me dice |
+|---|---|---|
+| Lines of Code | 431 | Es un proyecto pequeño comparado con las 1200 líneas del ejemplo de la guía: tiene algo más de un tercio. |
+| Maintainability rating y número de issues | A (1.0) · 10 issues | La A apunta a buena mantenibilidad, aunque no refleja del todo que `servicio_citas.py` tenga complejidad y dependencias que dan respeto al tocarlo. |
+| Technical Debt | 89 min | Equivale a 1 hora y 29 minutos; parece poco para corregir los problemas de mantenibilidad que mide Sonar. |
+| Technical Debt Ratio | 0,7 % | Está en el tramo A (hasta el 5 %); le faltan 4,3 puntos porcentuales para llegar al límite. |
+| Security issues y Security Hotspots | 7 · 0 | Vi incidencias en `compose.yaml`, `Dockerfile` y `servicio_citas.py`; una es la inyección SQL de `historial()`. Sonar no marca hotspots abiertos. |
+| Duplications | 0,0 % | Sonar no encontró líneas repetidas, así que no hay duplicaciones medibles en el código. |
+
+### ✎ C.2: complejidad ciclomática
+
+Conté cuatro decisiones en `cancelar`: si la cita existe, si ya está cancelada, si ya pasó y si faltan menos de 24 horas. Los `raise` y el `with` no cuentan. Por eso, **V(G) = 4 + 1 = 5**. Ruff también da 5 para `cancelar` y 13 para `reservar`. Como mínimo, necesitaría cinco pruebas para recorrer los caminos independientes de `cancelar` y trece para los de `reservar`.
+
+Para el código nuevo propongo un límite de **7**. McCabe y Ruff suelen usar 10 como referencia, pero en equipos más estrictos se trabaja con valores de 5 a 7. Me quedo con 7 porque me parece un punto intermedio: `cancelar`, que tiene 5, lo cumpliría; `reservar`, con 13, habría que simplificarlo. Así el código nuevo sería más fácil de probar.
+
+De esas cinco pruebas de `cancelar`, creo que puedo escribir tres sin controlar el reloj: una para una cita que no existe, otra para una cita que ya está cancelada y otra para cancelar una cita que todavía está a más de 24 horas. Las otras dos dependen de `datetime.now()`: comprobar que la cita ya pasó y que faltan menos de 24 horas. Para probar esas dos de forma fiable tendría que poder controlar el reloj.
+
+### ✎ C.3: hotspots y bus factor
+
+| Archivo | Cambios (commits) | Suma de V(G) | Cambios × V(G) |
+|---|---:|---:|---:|
+| `src/citas_api/servicio_citas.py` | 10 | 1 + 3 + 13 + 5 + 2 = 24 | 10 × 24 = 240 |
+| `src/citas_api/main.py` | 3 | 1 + 1 + 1 + 1 + 1 = 5 | 3 × 5 = 15 |
+
+El hotspot es `servicio_citas.py`: su puntuación es 240 frente a 15 de `main.py`, es decir, **16 veces más**. Cambia más que el otro archivo y además concentra más complejidad. Los mensajes de los commits también hablan de las reglas que he visto en B.3, como el horario, el teléfono, los fines de semana y la cancelación.
+
+Marta hizo 8 de los 10 commits de `servicio_citas.py`, así que el **80 %** de los cambios son suyos. Si Marta se fuera o no estuviera disponible, puede que al resto le costara mantener este archivo: el historial muestra solo dos commits de Óscar y no sabemos cuánto conoce del código. Esto aumenta el riesgo de depender de una sola persona y ayuda a entender por qué nadie se atreve a tocarlo.
+
+De los 15 mensajes de commit, **4 siguen Conventional Commits**. Parece que se usó ese formato algunas veces, pero no de forma constante.
+
+### ✎ C.4: ratio de deuda técnica
+
+Para el cálculo usé los datos de la E4: L = 431 líneas, D = 89 minutos y c = 30 minutos por línea. La deuda ya está en minutos, así que no tuve que convertirla.
+
+**Fórmula:** Ratio = D / (c × L)
+
+**Sustitución:** 30 × 431 = 12 930 min. Después, 89 ÷ 12 930 ≈ 0,00688; lo paso a porcentaje: 0,00688 × 100 = 0,688 % ≈ **0,69 %**, que redondeado a un decimal es **0,7 %**. Coincide con SonarQube.
+
+Con un 0,7 %, el proyecto cae en la calificación **A**, porque está por debajo del 5 %. Pero no creo que esa nota explique del todo el miedo a tocar el código. En C.2 medí que `reservar` tiene V(G) 13; en C.3 vi que `servicio_citas.py` es un hotspot 16 veces mayor que `main.py` y que Marta hizo el 80 % de sus cambios; y en B.4 vimos que el servicio usa directamente tres dependencias externas: PostgreSQL, Mailpit y el reloj. El ratio solo cuenta *code smells*, así que no recoge bien esos otros problemas. Por eso Sonar le da una A, aunque haya motivos para tener cuidado al modificarlo.
+
+### ✎ C.5: comprobar la inyección SQL
+
+Primero consulté el historial normal y solo me devolvió la cita 2, que está cancelada. Después probé una entrada manipulada y la API devolvió las seis citas guardadas, también las de otros teléfonos. Así confirmé que el problema está en `historial()`: el teléfono se inserta directamente en la consulta SQL y se puede alterar la condición para que devuelva todos los registros. No he corregido la consulta; esa prueba y el arreglo corresponden a la Parte E.
+
+Yo mantendría severidad **alta**, aunque entiendo por qué se podría considerar crítica: Sonar la marca como Blocker y afecta a datos de salud, que son una categoría especial del RGPD. En la prueba solo comprobé que se pueden leer citas de otros pacientes; no probé que se puedan modificar o borrar. Con acceso por red, sin privilegios ni interacción y confidencialidad alta, la puntuación CVSS sería **7,5**, que corresponde a alta. Según el plan, para una vulnerabilidad alta hay **7 días** para corregirla.
+
+SonarQube sí la detectó: la regla **S3649** la clasifica como una incidencia de seguridad **Blocker** en la línea 179. Esa es la clasificación de Sonar; para el aviso he elegido alta por el impacto que comprobé.
+
+También dejé guardado el borrador privado del aviso en GitHub con severidad alta. No lo publiqué ni pedí un CVE.
 
 ### Cómo fue la sesión
 
-El 3 de diciembre preparé el entorno y publiqué el repositorio. También abrí los PR de la plantilla y de Dependabot, protegí `main` y guardé E1, E2 y E2b. Me atasqué al principio porque en el Mac tenía Python 3.15 y el proyecto pide 3.12. También tuve problemas por tener el repo en una carpeta con espacios y por usar mi correo personal en Git, así que lo cambié a `noreply`. Al principio tampoco sabía mi código de clase.
+El 3 de diciembre preparé el entorno y publiqué el repositorio. También abrí los PR de la plantilla y de Dependabot, protegí `main` y guardé E1, E2 y E2b. Al principio me atasqué porque en el Mac tenía Python 3.15 y el proyecto pide 3.12. Además, el repo estaba en una carpeta con espacios y Git tenía mi correo personal; lo cambié a `noreply`. Al principio tampoco sabía cuál era mi código de clase.
 
 El 8 de diciembre abrí y fusioné el PR #6 con la declaración de IA y las evidencias. Arranqué ReservaSalud, hice reservas, comprobé los SMS en Mailpit, guardé E3 y probé varias reglas con `curl`. Lo que me bloqueó fue que OrbStack no estaba arrancado después de reiniciar el equipo.
+
+También hice el diagnóstico de la Parte C: importé el proyecto en SonarQube Cloud y guardé su línea base en la E4, medí la complejidad con Ruff y saqué los hotspots y el bus factor del historial para la E5. Después comprobé la inyección SQL del historial y dejé el aviso de seguridad como borrador privado. La primera vez que guardé la E5 (`E5_20261208T173348Z.txt`) terminó con código 127: esa terminal no tenía activado el entorno virtual y no encontraba `ruff`. Lo activé y repetí la orden; las otras dos E5 están bien.
 
 ## Sesión 2 (Partes D a F)
 
