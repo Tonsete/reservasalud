@@ -1,0 +1,6 @@
+== EVIDENCIA E2b · alumno=E020 · repo=Tonsete/reservasalud · rama=main · commit=bc133b7 · hora=2026-12-03T19:57:49Z
+== QUÉ DEMUESTRA: Ruleset activo en el repositorio
+== ORDEN: gh api repos/{owner}/{repo}/rulesets
+
+[{"id":28690461,"name":"main protegida","target":"branch","source_type":"Repository","source":"Tonsete/reservasalud","enforcement":"active","node_id":"RRS_lACqUmVwb3NpdG9yec5YXs6DzgG1yB0","_links":{"self":{"href":"https://api.github.com/repos/Tonsete/reservasalud/rulesets/28690461"},"html":{"href":"https://github.com/Tonsete/reservasalud/rules/28690461"}},"created_at":"2026-12-03T20:52:01.442+01:00","updated_at":"2026-12-03T20:52:01.507+01:00"}]
+== CÓDIGO DE SALIDA: 0
