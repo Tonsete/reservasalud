@@ -1,0 +1,17 @@
+== EVIDENCIA E5 · alumno=E020 · repo=Tonsete/reservasalud · rama=docs/diagnostico · commit=e2df045 · hora=2026-12-08T17:33:48Z
+== QUÉ DEMUESTRA: Hotspots y bus factor del historial; V(G) con Ruff
+== ORDEN: bash -c git log --format= --name-only | grep -v '^$' | sort | uniq -c | sort -rn | head -8; git shortlog -sn HEAD -- src/citas_api/servicio_citas.py; ruff check src --select C901 --config 'lint.mccabe.max-complexity=1' --output-format concise
+
+  10 src/citas_api/servicio_citas.py
+   3 src/citas_api/main.py
+   2 requirements.txt
+   2 requirements.in
+   2 docs/lab2-bitacora.md
+   2 docs/evidencias/lab2/INDICE.md
+   1 tests/caracterizacion/test_ejemplo_reservar.py
+   1 tests/caracterizacion/conftest.py
+     8	Marta Ruiz
+     2	Óscar Lema
+bash: ruff: command not found
+
+== CÓDIGO DE SALIDA: 127
