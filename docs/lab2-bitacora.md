@@ -130,6 +130,8 @@ El 3 de diciembre preparé el entorno y publiqué el repositorio. También abrí
 
 El 8 de diciembre abrí y fusioné el PR #6 con la declaración de IA y las evidencias. Arranqué ReservaSalud, hice reservas, comprobé los SMS en Mailpit, guardé E3 y probé varias reglas con `curl`. Lo que me bloqueó fue que OrbStack no estaba arrancado después de reiniciar el equipo.
 
+También hice el diagnóstico de la Parte C: importé el proyecto en SonarQube Cloud y guardé su línea base en la E4, medí la complejidad con Ruff y saqué los hotspots y el bus factor del historial para la E5. Después comprobé la inyección SQL del historial y dejé el aviso de seguridad como borrador privado. La primera vez que guardé la E5 (`E5_20261208T173348Z.txt`) terminó con código 127: esa terminal no tenía activado el entorno virtual y no encontraba `ruff`. Lo activé y repetí la orden; las otras dos E5 están bien.
+
 ## Sesión 2 (Partes D a F)
 
 ## Sesión 3 (Partes G y H)
