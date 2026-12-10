@@ -163,6 +163,16 @@ En `test_cancelar_historial.py` no he metido una prueba para el rechazo por canc
 
 El problema es que esa ventana depende del momento en que ejecutes `pytest`. Por ejemplo, haciéndolo ahora pasadas las ocho y media de la tarde ya no queda horario hoy y habría que apuntar a mañana por la mañana, pero si la suite se ejecuta un viernes por la noche o un sábado no existe ningún hueco válido de consulta en las 24 horas siguientes: `POST /citas` rechazaría la reserva con 422 por horario o fin de semana antes siquiera de poder probar `DELETE /citas/{id}`. Sería una prueba no determinista que pasaría o fallaría según el día y la hora (tanto en local como luego en CI). Es el mismo problema de la tercera flecha roja que vimos en B.4 y C.2: hasta que en la Parte G no saque el reloj a un puerto para poder pasarle una hora fija en las pruebas unitarias, esta regla no se puede probar de forma fiable.
 
+### ✎ F.3: comparación entre mi revisión y la de la IA
+
+En los problemas grandes de diseño coincidimos casi en todo: los dos vimos SRP en `ServicioCitas`, DIP con PostgreSQL/SMTP/`datetime.now()`, el fallo de OCP por tener la duración de cardiología repetida fuera de `DURACIONES`, el acoplamiento a `HTTPException` y la duplicación del bloque SMTP entre `reservar` y `cancelar`. Lo que yo sí tenía claro desde el contexto del proyecto y la IA no vio es que `main.py` ya valida tipos con Pydantic (`SolicitudCita`), así que su aviso de un `AttributeError` o `TypeError` si llegan valores que no son cadena no se produce a través de la API. Tampoco distinguió qué cosas no conviene tocar todavía para no romper el comportamiento actual (como el cierre a las `20:15` en cardiología o poner TLS obligatorio frente a Mailpit).
+
+En cambio, la IA vio varios detalles técnicos en los que yo no me había fijado a primera vista: las condiciones de carrera al crear tablas o cancelar dos veces a la vez, la comparación de fechas con zona horaria (*aware*) contra `datetime.now()` (*naive*) y que `cancelar` llama dos veces seguidas a `datetime.now()`.
+
+No detectó la inyección SQL porque pasé la revisión sobre `main` después de haber fusionado el PR #16 (Paso E.5), donde `historial()` ya usaba la consulta parametrizada con `:t` y `{"t": tel}`; si la hubiera pasado antes de E.5 la habría visto igual que SonarQube.
+
+Comprobar todas sus afirmaciones sin la suite de caracterización habría sido mucho más lento y arriesgado: habría tenido que levantar la API y lanzar peticiones `curl` a mano para cada caso (el solapamiento de las 10:15, cardiología a las 19:30, si Mailpit acepta o no TLS...). Teniendo ya las 33 pruebas de caracterización en verde y `main.py` delante, en unos diez minutos pude verificar qué comentarios eran ciertos, cuáles romperían comportamiento fijado y cuál no ocurría en la API real.
+
 ## Sesión 3 (Partes G y H)
 
 ## Sesión 4 (Partes I y J)
