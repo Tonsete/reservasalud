@@ -175,4 +175,14 @@ Comprobar todas sus afirmaciones sin la suite de caracterización habría sido m
 
 ## Sesión 3 (Partes G y H)
 
+### ✎ G.2: de las flechas rojas a los puertos y por qué el reloj es un puerto
+
+Las tres flechas rojas que saqué en el mapa de la Parte B (las tres dependencias externas que `ServicioCitas` creaba o llamaba directamente) se han convertido en los tres `Protocol` de `src/citas_api/dominio/puertos.py`:
+
+- La flecha hacia **PostgreSQL** (`SQLAlchemy`) ahora es `RepositorioCitas`, implementado en producción por `RepositorioCitasSQL`.
+- La flecha hacia **Mailpit / SMTP** (`smtplib.SMTP`) ahora es `Notificador`, implementado por `NotificadorSMTP`.
+- La flecha hacia el **reloj del sistema** (`datetime.now()`) ahora es `Reloj`, implementado por `RelojSistema`.
+
+El reloj tiene que ser un puerto y no una llamada directa a `datetime.now()` porque la hora actual también es una entrada externa que cambia sin que toques el código. Mientras `reservar` y `cancelar` llamen a `datetime.now()` por su cuenta, probar reglas que dependen del tiempo —como cancelar con menos de 24 horas de antelación o reservar en el pasado— produce pruebas no deterministas que dependen del día y la hora a los que ejecutes `pytest` (como vimos en el Paso E.4). Al sacar el reloj a un puerto e inyectarlo por constructor, en producción paso `RelojSistema()` y en las pruebas unitarias puedo pasar un `RelojFijo` con el instante exacto que quiera, probando los bordes de `24 h 01 min`, `24 h 00 min` y `23 h 59 min` a cualquier hora y con el mismo resultado siempre.
+
 ## Sesión 4 (Partes I y J)
