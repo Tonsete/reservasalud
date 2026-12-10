@@ -200,4 +200,10 @@ Para el cálculo con **N = 400 pruebas** y una pirámide de **f = 0,9** (90 % un
 
 Con esto se cumple el requisito **RC-3** de testabilidad que escribí en el plan (Parte D): todos los casos de uso y la traducción de errores HTTP pasan con dobles y con Docker completamente parado, como demuestra `E10b` (la salida de `docker ps` sale vacía y pasan las 16 pruebas). Además, la prueba de las 24 horas ya es **determinista**: gracias a `RelojFijo` pude fijar el instante exacto y probar los tres valores límite (`24 h 01 min` permitida, `24 h 00 min` permitida porque `comprobar_cancelable` usa `<` estricto, y `23 h 59 min` rechazada) sin depender del día ni de la hora a la que se lance `pytest`.
 
+### ✎ H.2: dependencias transitivas en los contratos de `import-linter`
+
+Aunque en la prueba de fuego solo añadí `import smtplib` y `from sqlalchemy import text` en `src/citas_api/dominio/modelos.py` sin tocar nada dentro de `aplicacion/`, `lint-imports` marcó como rotos **dos contratos** (evidencia `E11a`): el del dominio y también el de los casos de uso.
+
+Pasa porque `import-linter` construye el grafo completo de importaciones y comprueba las dependencias **transitivas**, no solo los `import` escritos directamente en cada archivo. Como `citas_api.aplicacion.citas` importa `citas_api.dominio.modelos` (línea 5), y `modelos` pasó a importar `smtplib` y `sqlalchemy`, la capa de aplicación acaba arrastrando esas dos librerías de forma indirecta (`aplicacion.citas -> dominio.modelos -> smtplib / sqlalchemy`). Eso demuestra que una sola dependencia colada en el núcleo contamina a todas las capas que dependen de él y que, sin un analizador del grafo de imports, ese acoplamiento indirecto es muy fácil que se escape en una revisión manual de un PR.
+
 ## Sesión 4 (Partes I y J)
