@@ -1,0 +1,33 @@
+== EVIDENCIA E10b · alumno=E020 · repo=Tonsete/reservasalud · rama=test/unitarias-dobles · commit=6c57d4e · hora=2026-12-10T21:04:16Z
+== QUÉ DEMUESTRA: Pruebas unitarias en verde con Docker parado
+== ORDEN: bash -c docker ps --format "{{.Names}}"; pytest -m "not caracterizacion" -v
+
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/antonio/reservasalud/.venv/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /Users/antonio/reservasalud
+configfile: pyproject.toml
+testpaths: tests
+plugins: cov-7.1.0, platformdirs-4.14.9, anyio-4.16.0
+collecting ... collected 49 items / 33 deselected / 16 selected
+
+tests/unit/test_api.py::test_salud_y_especialidades PASSED               [  6%]
+tests/unit/test_api.py::test_traduce_cita_no_encontrada_a_404 PASSED     [ 12%]
+tests/unit/test_api.py::test_traduce_datos_no_validos_a_422 PASSED       [ 18%]
+tests/unit/test_api.py::test_traduce_sin_disponibilidad_a_409 PASSED     [ 25%]
+tests/unit/test_api.py::test_reservar_cancelar_y_consultar_historial_por_http_sin_docker PASSED [ 31%]
+tests/unit/test_casos_de_uso.py::test_reserva_asigna_primer_profesional_libre_y_notifica PASSED [ 37%]
+tests/unit/test_casos_de_uso.py::test_segunda_reserva_a_la_misma_hora_va_al_siguiente PASSED [ 43%]
+tests/unit/test_casos_de_uso.py::test_sin_profesionales_libres_lanza_sin_disponibilidad_y_no_notifica PASSED [ 50%]
+tests/unit/test_casos_de_uso.py::test_reserva_con_datos_no_validos_lanza_error_sin_notificar PASSED [ 56%]
+tests/unit/test_casos_de_uso.py::test_cancelar_cita_inexistente_lanza_error_sin_sms PASSED [ 62%]
+tests/unit/test_casos_de_uso.py::test_cancelar_cita_pasada_lanza_error_sin_sms PASSED [ 68%]
+tests/unit/test_casos_de_uso.py::test_cancelar_cita_ya_cancelada_lanza_error_sin_sms PASSED [ 75%]
+tests/unit/test_casos_de_uso.py::test_cancelar_regla_24_horas_valores_limite[24h01m-permitida] PASSED [ 81%]
+tests/unit/test_casos_de_uso.py::test_cancelar_regla_24_horas_valores_limite[24h00m-limite-permitida] PASSED [ 87%]
+tests/unit/test_casos_de_uso.py::test_cancelar_regla_24_horas_valores_limite[23h59m-rechazada] PASSED [ 93%]
+tests/unit/test_casos_de_uso.py::test_consultar_historial_normaliza_espacios_y_ordena PASSED [100%]
+
+====================== 16 passed, 33 deselected in 0.24s =======================
+
+== CÓDIGO DE SALIDA: 0
