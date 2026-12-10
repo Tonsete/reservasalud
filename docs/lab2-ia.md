@@ -84,3 +84,20 @@ He leído la política de uso de IA de la asignatura.
   - `test_horario.py`: pasa mis dos tablas del E.3 a código. Con `parametrize` prueba diez horas en día laborable (las cuatro clases de equivalencia y los seis valores límite de `08:00` y `19:30` con paso de 15 minutos) comprobando código 201 o 422, mensaje de error y que solo salga SMS cuando la cita es válida. Aparte prueba un sábado calculado con `timedelta` (422 sin SMS) y una cita de cardiología a las `19:30`, comprobando que termina a las `20:15` y aun así devuelve 201 porque solo se valida la hora de inicio.
   - `test_cancelar_historial.py`: caracteriza `DELETE /citas/{id}`, el historial y `/especialidades`. Comprueba que cancelar con margen devuelve 204 y manda el SMS de cancelación, que cancelar dos veces da 409, que una cita inexistente da 404 sin SMS y que cancelar libera el hueco para volver a reservar. También verifica que el historial sale ordenado por fecha de inicio con su campo `estado` (`activa` o `cancelada`), que un paciente sin citas recibe `[]` y que `/especialidades` devuelve las tres con sus minutos.
 - **Evidencia de ejecución:** salida de `pytest -m caracterizacion -v` con 32 passed; la E6 se guardará en el Paso E.5.
+
+## Entrada 5
+
+- **Herramienta:** Claude (Anthropic), en claude.ai, usado como tutor por chat
+- **Prompt (literal, copiado tal cual):**
+  - *(pegué la salida de la creación del PR #13; Claude me propuso empezar el Paso E.5)*
+  - *(pegué la salida de `pytest` con la prueba de seguridad en rojo)*
+  - *(pegué la salida de `git status --short`)*
+  - «que pongo?»
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `tests/caracterizacion/test_seguridad.py` (la prueba de la guía, con la sangría corregida); el script `python3` que cambió la consulta de `historial` en `src/citas_api/servicio_citas.py` (líneas 179-185); el texto de la descripción del PR `fix(seguridad)`.
+- **Dónde lo usé (parte, archivo o pregunta):** Parte E, Paso E.5, en `src/citas_api/servicio_citas.py` y `tests/caracterizacion/test_seguridad.py`.
+- **Propósito (para qué lo necesitaba):** Necesitaba cerrar la inyección SQL de `historial()` que encontré en el Paso C.5 siguiendo el orden del Paso E.5: escribir primero la prueba de seguridad para verla fallar y guardar la `E7a`, cambiar después la consulta a parámetros con nombre sin romper las 32 pruebas anteriores (`E7b` y `E6`), y dejar bien rellena la plantilla del PR de seguridad con la tabla de hallazgos corregidos.
+- **Qué hace (con mis palabras; línea a línea si es corto):**
+  - `test_seguridad.py`: reserva primero una cita con el teléfono `+34600111222` y luego llama a `GET /pacientes/x' OR '1'='1/citas`, comprobando que devuelva código 200 y `[]`. Con el código antiguo fallaba porque la condición inyectada hacía verdadera la cláusula `WHERE` y devolvía la cita del otro paciente; tras el cambio pasa y se queda como prueba de regresión.
+  - Script `python3` sobre `servicio_citas.py` (líneas 179-185): quita el `f-string` que concatenaba `'{tel}'` dentro del SQL de `historial` y lo sustituye por un texto fijo con `:t` (`WHERE telefono = :t ORDER BY inicio`), pasando `{"t": tel}` aparte en `conn.execute(...)` para que el driver envíe el teléfono como parámetro y las comillas no puedan modificar la consulta.
+  - Descripción del PR `fix(seguridad)`: completa los apartados de la plantilla del PR resumiendo la corrección, rellenando la tabla *Findings addressed* con la vulnerabilidad de inyección SQL registrada en el borrador de *advisory* del Paso C.5 y dejando referenciadas las evidencias `E7a`, `E7b` y `E6`.
+- **Evidencia de ejecución:** `E7a` (prueba en rojo, código 1), `E7b` (en verde, código 0) y `E6` (suite completa, 33 passed, código 0).
