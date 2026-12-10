@@ -10,3 +10,4 @@
 | E5 | Hotspots y bus factor del historial; V(G) con Ruff | [E5_20261208T173348Z.txt](E5_20261208T173348Z.txt) | `e2df045` |  |
 | E5 | Hotspots y bus factor del historial; V(G) con Ruff | [E5_20261208T173404Z.txt](E5_20261208T173404Z.txt) | `e2df045` |  |
 | E5 | Hotspots y bus factor del historial; V(G) con Ruff | [E5_20261208T174221Z.txt](E5_20261208T174221Z.txt) | `e2df045` |  |
+| E7a | Prueba de inyección SQL en rojo antes de corregir | [E7a_20261210T202612Z.txt](E7a_20261210T202612Z.txt) | `b282e54` |  |
