@@ -43,6 +43,27 @@ He leído la política de uso de IA de la asignatura.
   - *(Nota: además envié salidas de terminal y capturas de GitHub de la Parte 0 a la A.7 para comprobar que los resultados coincidían con la guía.)*
 - **Código recibido (el fragmento, o la ruta del archivo donde está):** no aplica
 - **Dónde lo usé (parte, archivo o pregunta):** Parte 0, Parte A (pasos A.1 a A.7) y dudas sobre cómo estructurar `docs/lab2-ia.md`
-- **Propósito (para qué lo necesitaba):** Comprobar si mis salidas de terminal y configuración en GitHub de la Parte 0 a la A.7 coincidían con lo que pide la guía, resolver dudas sobre qué había que declarar en `docs/lab2-ia.md` y confirmar mi código de clase (E020) para rellenar los archivos del Paso A.7. No he usado texto generado en ninguna parte no permitida (respuestas ✎ de la bitácora, plan de ACS, ADR ni revisión estructural).
+- **Propósito (para qué lo necesitaba):** Comprobar si mis salidas de terminal y configuración en GitHub de la Parte 0 a la A.7 coincidían con lo que pide la guía, resolver dudas sobre qué había que declarar en `docs/lab2-ia.md` y confirmar mi código de clase (E020) para rellenar los archivos del Paso A.7.
 - **Qué hace (con mis palabras; línea a línea si es corto):** Uso exclusivo como tutor para verificar salidas paso a paso y revisar el formato de esta declaración; la explicación final de los comandos y el trabajo del repositorio los he revisado y verificado en mi entorno.
 - **Evidencia de ejecución:** no aplica
+
+## Entrada 3
+
+- **Herramienta:** Claude (Anthropic), en claude.ai, usado como revisor por chat
+- **Prompt (literal, copiado tal cual):**
+  - *(sin texto propio: adjunté el borrador v0.1 de `PLAN-ACS.md` como archivo y pegué debajo el borrador de `0001-arquitectura-hexagonal.md`)*
+  - «pero metemelo en un comando de terminal»
+  - «pero lo estas viendo en `/Users/antonio/reservasalud`: ?»
+  - «miralos en la ruta que te he pasado y dime si está bien, porque ahi los he guardado»
+  - «ya esta»
+  - «revisalo ahora»
+  - «revisalo, porque lo de chatgpt es un error, ahora creo que esta solucionado»
+- **Código recibido (el fragmento, o la ruta del archivo donde está):**
+  ```bash
+  sed -i '' 's/Sonar Way/Sonar way/g' docs/quality/PLAN-ACS.md
+  grep -n "Sonar w" docs/quality/PLAN-ACS.md
+  ```
+- **Dónde lo usé (parte, archivo o pregunta):** Parte D, en `docs/quality/PLAN-ACS.md` y `docs/adr/0001-arquitectura-hexagonal.md`. Claude leyó esos archivos y `docs/lab2-ia.md` en mi Mac, con mi permiso, para revisarlos.
+- **Propósito (para qué lo necesitaba):** Quería que Claude revisara el plan y la ADR que había preparado para comprobar si estaban bien y si coincidían con lo que pedía la guía. También le pedí ayuda para corregir cómo aparecía escrito «Sonar way».
+- **Qué hace (con mis palabras; línea a línea si es corto):** `sed` cambia «Sonar Way» por «Sonar way» directamente en el archivo. Después, `grep -n` busca las líneas que contienen «Sonar w» y muestra también su número, para comprobar que el cambio quedó hecho en la línea 93.
+- **Evidencia de ejecución:** salida del `grep`, que muestra la línea 93 de `PLAN-ACS.md` con «Sonar way».                                                                                                                                   
