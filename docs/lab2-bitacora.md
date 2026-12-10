@@ -134,6 +134,35 @@ También hice el diagnóstico de la Parte C: importé el proyecto en SonarQube C
 
 ## Sesión 2 (Partes D a F)
 
+### ✎ E.3: partición de equivalencia y valores límite del horario
+
+Antes de montar las tablas miré cómo valida las fechas `reservar` en `src/citas_api/servicio_citas.py`. En la línea 82 comprueba `inicio.weekday() >= 5` para rechazar sábados y domingos; en la línea 84 mira `inicio.minute % 15 != 0 or inicio.second != 0` para obligar a que las citas empiecen en múltiplos de 15 minutos (y con los segundos a cero); y en la línea 86 evalúa `inicio.time() < time(8, 0) or inicio.time() > time(19, 30)` para el horario de consulta.
+
+Como esas comprobaciones van seguidas en ese orden, al elegir los casos de fuera de horario he tenido cuidado de poner siempre un día laborable y minutos múltiplos de 15. Si pusiera por ejemplo las `07:10` o un sábado a las `07:00`, la petición caería antes en el `if` de la línea 84 o en el de la 82, y en realidad no estaría probando la regla del horario de la línea 86.
+
+| Clase de equivalencia de la hora de inicio | ¿Válida o no válida? | Representante elegido |
+|---|---|---|
+| Antes de la apertura | No válida (422 «Fuera del horario de consulta») | Día laborable a las `07:00` (`dia_laborable(hora=7, minuto=0)`), en punto para que no salte antes la línea 84 |
+| Dentro del horario, en múltiplos de 15 minutos | Válida (201) | Día laborable a las `12:15` (`dia_laborable(hora=12, minuto=15)`), una hora central lejos de los bordes |
+| Después del último inicio permitido | No válida (422 «Fuera del horario de consulta») | Día laborable a las `20:30` (`dia_laborable(hora=20, minuto=30)`), múltiplo de 15 para llegar a la línea 86 |
+| Minuto que no es múltiplo de 15 | No válida (422 «Las citas empiezan cada 15 minutos») | Día laborable a las `10:10` (`dia_laborable(hora=10, minuto=10)`), dentro del horario para que solo falle la línea 84 |
+| Sábado o domingo | No válida (422 «La consulta no abre en fin de semana») | Próximo sábado a las `10:00` (`dia_laborable(dias_vista=14, hora=10)` más `timedelta(days=5 - d.weekday())`), con hora válida para aislar la línea 82 |
+
+Para los valores límite el paso tiene que ser de 15 minutos por la condición de la línea 84 (con un paso de 1 minuto, como `07:59` o `19:31`, devolvería el error de los 15 minutos en vez del de horario). Además, fijándome en la línea 86 vi que usa `<` y `>` estrictos, así que las `08:00` y las `19:30` exactas entran como válidas:
+
+| Límite | Valor justo debajo | Valor en el límite | Valor justo encima |
+|---|---|---|---|
+| Apertura (08:00), con paso de 15 min | `07:45` (no válida, 422 porque es menor que `08:00`) | `08:00` (válida, 201 porque usa `<` y no `<=`) | `08:15` (válida, 201) |
+| Último inicio (19:30), con paso de 15 min | `19:15` (válida, 201) | `19:30` (válida, 201 porque usa `>` y no `>=`) | `19:45` (no válida, 422 porque pasa de `19:30`) |
+
+Revisando la línea 86 junto con las siguientes (88 a 91) también me di cuenta de que solo se comprueba `inicio.time()`, nunca a qué hora termina la cita. Si se reserva en cardiología a las `19:30`, como dura 45 minutos acaba a las `20:15` (más tarde de las `20:00`, cuando terminaría una cita normal de 30 minutos), pero la API la acepta igual con un 201.
+
+### ✎ E.4: la regla de las 24 horas al cancelar
+
+En `test_cancelar_historial.py` no he metido una prueba para el rechazo por cancelar con menos de 24 horas de antelación (`409 «Solo se puede cancelar con 24 horas de antelación»`, línea 155 de `servicio_citas.py`). Como las pruebas de caracterización pasan por la API real y tanto `reservar` como `cancelar` llaman directamente a `datetime.now()`, primero tendría que crear una cita válida que empiece en el futuro pero a menos de 24 horas vista.
+
+El problema es que esa ventana depende del momento en que ejecutes `pytest`. Por ejemplo, haciéndolo ahora pasadas las ocho y media de la tarde ya no queda horario hoy y habría que apuntar a mañana por la mañana, pero si la suite se ejecuta un viernes por la noche o un sábado no existe ningún hueco válido de consulta en las 24 horas siguientes: `POST /citas` rechazaría la reserva con 422 por horario o fin de semana antes siquiera de poder probar `DELETE /citas/{id}`. Sería una prueba no determinista que pasaría o fallaría según el día y la hora (tanto en local como luego en CI). Es el mismo problema de la tercera flecha roja que vimos en B.4 y C.2: hasta que en la Parte G no saque el reloj a un puerto para poder pasarle una hora fija en las pruebas unitarias, esta regla no se puede probar de forma fiable.
+
 ## Sesión 3 (Partes G y H)
 
 ## Sesión 4 (Partes I y J)
