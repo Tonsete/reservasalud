@@ -207,3 +207,10 @@ Aunque en la prueba de fuego solo añadí `import smtplib` y `from sqlalchemy im
 Pasa porque `import-linter` construye el grafo completo de importaciones y comprueba las dependencias **transitivas**, no solo los `import` escritos directamente en cada archivo. Como `citas_api.aplicacion.citas` importa `citas_api.dominio.modelos` (línea 5), y `modelos` pasó a importar `smtplib` y `sqlalchemy`, la capa de aplicación acaba arrastrando esas dos librerías de forma indirecta (`aplicacion.citas -> dominio.modelos -> smtplib / sqlalchemy`). Eso demuestra que una sola dependencia colada en el núcleo contamina a todas las capas que dependen de él y que, sin un analizador del grafo de imports, ese acoplamiento indirecto es muy fácil que se escape en una revisión manual de un PR.
 
 ## Sesión 4 (Partes I y J)
+
+### ✎ I.4: Trivy en el pipeline frente a Dependabot
+
+Trivy y Dependabot se complementan porque avisan en **momentos distintos** del ciclo de vida del código:
+
+- **Ventaja de Trivy en el pipeline (G1):** actúa como un freno automático en cada Pull Request. Si un cambio introduce una dependencia vulnerable o intenta fusionar código con una CVE alta o crítica que ya tiene parche, Trivy pone el check en rojo y **bloquea la fusión antes de que entre en `main`** (como pasó en `E13a` con `python-multipart`). Además analiza directamente el `requirements.txt` exacto del commit que se está probando.
+- **Ventaja de Dependabot frente a Trivy:** vigila el repositorio **de forma continua** aunque nadie abra ningún PR ni toque el código. Si hoy una dependencia está limpia y mañana se publica una CVE nueva que le afecta, Trivy no se enteraría hasta que alguien abriera un Pull Request (o disparara el workflow), mientras que Dependabot salta solo al día siguiente, crea la alerta en la pestaña *Security* y abre un PR con la actualización propuesta. Luego el ingeniero decide si aceptar la subida o, como hicimos con `python-multipart` en `ADR-0003`, eliminar la dependencia porque no se usa.
