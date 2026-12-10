@@ -22,3 +22,4 @@
 | E12a | G0: Gitleaks bloquea un secreto | [E12a_20261210T211127Z.txt](E12a_20261210T211127Z.txt) | `32bdbf3` |  |
 | E12b | G0: import-linter bloquea un import prohibido | [E12b_20261210T211200Z.txt](E12b_20261210T211200Z.txt) | `32bdbf3` |  |
 | E13a | G1 en rojo: Trivy bloquea la CVE de python-multipart | [E13a_20261210T224716Z.txt](E13a_20261210T224716Z.txt) | `7feab04` | https://github.com/Tonsete/reservasalud/actions/runs/48665527457 |
+| E13b | G1 y G2 en verde: cuatro checks superados | [E13b_20261210T225056Z.txt](E13b_20261210T225056Z.txt) | `b070482` | https://github.com/Tonsete/reservasalud/actions/runs/48666213332 |

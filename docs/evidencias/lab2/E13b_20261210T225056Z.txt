@@ -1,0 +1,11 @@
+== EVIDENCIA E13b · alumno=E020 · repo=Tonsete/reservasalud · rama=ci/gates-g0-g2 · commit=b070482 · hora=2026-12-10T22:50:56Z
+== QUÉ DEMUESTRA: G1 y G2 en verde: cuatro checks superados
+== ORDEN: gh pr checks
+
+G1 · Build, estilo, arquitectura y pruebas	pass	40s	https://github.com/Tonsete/reservasalud/actions/runs/48666213332/job/149579933612	
+G1 · SAST (Semgrep)	pass	22s	https://github.com/Tonsete/reservasalud/actions/runs/48666213332/job/149579933575	
+G1 · SCA (Trivy)	pass	26s	https://github.com/Tonsete/reservasalud/actions/runs/48666213332/job/149579933048	
+G2 · SonarQube Cloud (Sonar way)	pass	45s	https://github.com/Tonsete/reservasalud/actions/runs/48666213332/job/149580350052	
+SonarCloud Code Analysis	pass	23s	https://sonarcloud.io/dashboard?id=Tonsete_reservasalud&pullRequest=26	
+
+== CÓDIGO DE SALIDA: 0
