@@ -15,3 +15,5 @@
 | E6 | Suite de caracterización completa en verde | [E6_20261210T203022Z.txt](E6_20261210T203022Z.txt) | `8657512` |  |
 | E8 | Revisión íntegra de la IA sobre servicio_citas.py | [E8_revision-ia.md](E8_revision-ia.md) | `1c3154f` |  |
 | E9 | Refactorización por pasos y caracterización en verde sin el servicio heredado | [E9_20261210T205912Z.txt](E9_20261210T205912Z.txt) | `68b20f2` |  |
+| E10a | Medición: cinco ejecuciones de cada suite | [E10a_20261210T210229Z.txt](E10a_20261210T210229Z.txt) | `6c57d4e` |  |
+| E10b | Pruebas unitarias en verde con Docker parado | [E10b_20261210T210416Z.txt](E10b_20261210T210416Z.txt) | `6c57d4e` |  |

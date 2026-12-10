@@ -185,4 +185,19 @@ Las tres flechas rojas que saqué en el mapa de la Parte B (las tres dependencia
 
 El reloj tiene que ser un puerto y no una llamada directa a `datetime.now()` porque la hora actual también es una entrada externa que cambia sin que toques el código. Mientras `reservar` y `cancelar` llamen a `datetime.now()` por su cuenta, probar reglas que dependen del tiempo —como cancelar con menos de 24 horas de antelación o reservar en el pasado— produce pruebas no deterministas que dependen del día y la hora a los que ejecutes `pytest` (como vimos en el Paso E.4). Al sacar el reloj a un puerto e inyectarlo por constructor, en producción paso `RelojSistema()` y en las pruebas unitarias puedo pasar un `RelojFijo` con el instante exacto que quiera, probando los bordes de `24 h 01 min`, `24 h 00 min` y `23 h 59 min` a cualquier hora y con el mismo resultado siempre.
 
+### ✎ G.8: tiempos medidos, coste de la pirámide y determinismo
+
+Con `scripts/medir_suites.sh` (evidencia `E10a`, cinco ejecuciones de cada suite sin caché de `pytest`) me salieron estos valores:
+
+- **Caracterización (`car`):** 33 pruebas · media **1,738 s** · **`tc = 52,7 ms/prueba`**
+- **Unitarias con dobles (`uni`):** 16 pruebas · media **0,017 s** · **`tu = 1,1 ms/prueba`**
+
+Para el cálculo con **N = 400 pruebas** y una pirámide de **f = 0,9** (90 % unitarias y 10 % caracterización):
+
+- **Todas de caracterización (`Ttodas = N × tc`):** 400 × 52,7 ms = 21 080 ms = **21,08 s**.
+- **Con pirámide (`Tpirámide = f × N × tu + (1 − f) × N × tc`):** 0,9 × 400 × 1,1 ms + 0,1 × 400 × 52,7 ms = 360 × 1,1 ms + 40 × 52,7 ms = 396 ms + 2 108 ms = 2 504 ms = **2,504 s** (unos **2,50 s**).
+- **Cociente (`Ttodas / Tpirámide`):** 21,08 / 2,504 ≈ **8,42** (la pirámide es unas **8,4 veces más rápida**). Como comprobación de sentido, `tc / tu = 52,7 / 1,1 ≈ 47,9`, así que 8,42 queda claramente entre 1 y 47,9.
+
+Con esto se cumple el requisito **RC-3** de testabilidad que escribí en el plan (Parte D): todos los casos de uso y la traducción de errores HTTP pasan con dobles y con Docker completamente parado, como demuestra `E10b` (la salida de `docker ps` sale vacía y pasan las 16 pruebas). Además, la prueba de las 24 horas ya es **determinista**: gracias a `RelojFijo` pude fijar el instante exacto y probar los tres valores límite (`24 h 01 min` permitida, `24 h 00 min` permitida porque `comprobar_cancelable` usa `<` estricto, y `23 h 59 min` rechazada) sin depender del día ni de la hora a la que se lance `pytest`.
+
 ## Sesión 4 (Partes I y J)
