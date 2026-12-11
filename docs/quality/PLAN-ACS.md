@@ -88,10 +88,10 @@ Cada gate tiene una condición visible, un umbral, una decisión de bloquear o a
 
 | Gate | Criterio y umbral | Acción | Responsable | Evidencia | Estado |
 |---|---|---|---|---|---|
-| G0 · antes de cada commit | Ruff pasa; Gitleaks encuentra 0 secretos; import-linter encuentra 0 contratos rotos. El umbral V(G) ≤ 7 de RC-4 se revisa aparte: C901 no está activado en `pyproject.toml` y la E5 solo muestra el inventario de complejidades con `max-complexity=1`. | Hard: el hook bloquea el commit si falla. | Autor del cambio. | Salida de pre-commit y Ruff; para RC-4, cálculo manual de V(G) y comparación con 7. | En implantación · Lab 2 |
-| G1 · cada PR | El workflow `calidad.yml` ejecuta Ruff (`check` y `format --check`), import-linter y pytest con cobertura; cualquiera que falle bloquea el job. Semgrep falla si encuentra cualquier hallazgo. Trivy falla si detecta una CVE alta o crítica con corrección disponible en las dependencias analizadas; ignora las que no tienen corrección. | Hard: no se fusiona el PR si falla un job. | Autor del PR; revisión del Tech Lead si hay excepción. | Ejecución de GitHub Actions y sus informes. | En implantación · Lab 2 |
-| G2 · calidad del código nuevo | Sonar way pasa para código nuevo: no introduce bugs ni vulnerabilidades y mantiene la calificación de mantenibilidad en A; se revisa el 100 % de los nuevos Security Hotspots; cobertura ≥ 80 % y duplicación ≤ 3 %. En cambios pequeños, Sonar puede omitir las condiciones de cobertura y duplicación por su umbral mínimo de líneas. | Hard: no se fusiona hasta que pase. | Autor del PR. | Análisis de SonarQube Cloud enlazado al PR. | En implantación · Lab 2 |
-| G3 · aprobación de cambios | Cada PR a main recibe al menos 1 aprobación del code owner asignado y tiene G1 y G2 en verde. | Hard: GitHub bloquea la fusión si falta aprobación. | Revisor marcosgaarciiia. | Aprobación y checks del PR. | En implantación · Lab 2 |
+| G0 · antes de cada commit | Ruff pasa; Gitleaks encuentra 0 secretos; import-linter encuentra 0 contratos rotos. El umbral V(G) ≤ 7 de RC-4 se verifica con Ruff C901 al cerrar v1.0.0 (V(G) máx. = 6). | Hard: el hook bloquea el commit si falla. | Autor del cambio. | `.pre-commit-config.yaml` (hooks fijados por SHA) y evidencias `E12a` (Gitleaks) y `E12b` (`import-linter`). | Implantado · Lab 2 |
+| G1 · cada PR | El workflow `calidad.yml` ejecuta Ruff (`check` y `format --check`), import-linter y pytest con cobertura; Semgrep ejecuta `p/python` y `.semgrep/reservasalud.yml`; Trivy bloquea CVE altas o críticas con corrección disponible (`ignore-unfixed`). | Hard: el ruleset `main protegida` bloquea la fusión si falla cualquier job. | Autor del PR; revisión del Tech Lead si hay excepción. | `.github/workflows/calidad.yml`, checks `G1 · Build, estilo, arquitectura y pruebas`, `G1 · SAST (Semgrep)` y `G1 · SCA (Trivy)`, y evidencias `E13a`, `E13b` y `E14a`. | Implantado · Lab 2 |
+| G2 · calidad del código nuevo | Sonar way pasa para código nuevo: 0 bugs/vulnerabilidades nuevas, mantenibilidad A, 100 % de Security Hotspots revisados, cobertura ≥ 80 % y duplicación ≤ 3 %. | Hard: `sonar.qualitygate.wait=true` y check obligatorio en `main protegida`. | Autor del PR. | `sonar-project.properties`, check `G2 · SonarQube Cloud (Sonar way)` y evidencia `E13b`. | Implantado · Lab 2 |
+| G3 · aprobación de cambios | Cada PR a main recibe al menos 1 aprobación del code owner asignado (que no sea el autor), conversaciones resueltas y rama actualizada con G1 y G2 en verde. | Hard: GitHub bloquea la fusión si falta aprobación o algún check. | Revisor marcosgaarciiia. | `.github/CODEOWNERS`, ruleset `main protegida` y evidencias `E14b` y `E14c`. | Implantado · Lab 2 |
 | G4 · imagen y despliegue | Antes de desplegar, todas las imágenes tienen firma y SBOM; Trivy no encuentra vulnerabilidades críticas sin aceptar. | Hard para liberar. | Responsable de release y Tech Lead. | Firma, SBOM y resultado del pipeline de despliegue. | Planificado · Lab 4 |
 | G5 · pruebas de nuevas funciones | Los recorridos críticos de pagos, portal y sugerencias de IA tienen pruebas de contrato e integración; el umbral de mutación se fijará después de medir la línea base del Lab 3. | Soft mientras se obtiene la línea base; luego hard para los recorridos acordados. | Autor y revisor del PR. | Informes de pruebas y de mutación de GitHub Actions. | Planificado · Lab 3 |
 | G6 · SLO en producción | El SLO aprobado de Reservar cita se cumple y queda presupuesto de error disponible; el valor numérico se acordará con los datos del Lab 5. | Soft mientras se mide; después hard para continuar un rollout si se agota el presupuesto. | Tech Lead y responsable de operación. | Panel de SLI/SLO, alertas y registro del rollout. | Planificado · Lab 5 |
@@ -127,16 +127,17 @@ Guardaré los resultados como evidencias en el repositorio. La columna v1.0.0 se
 
 | Métrica | Línea base · Lab 2 | v1.0.0 · Parte J |
 |---|---:|---:|
-| Líneas de código | 431 | — |
-| Mantenibilidad SonarQube · issues | A · 10 | — |
-| Deuda técnica · ratio | 89 min · 0,7 % | — |
-| Issues de seguridad · hotspots | 7 · 0 | — |
-| Duplicación | 0,0 % | — |
-| V(G) de reservar · cancelar | 13 · 5 | — |
-| Hotspot servicio_citas.py · main.py | 240 · 15 (16×) | — |
-| Bus factor de servicio_citas.py | 80 % · Marta 8/10 | — |
-| Mensajes Conventional Commits | 4/15 | — |
-| Pruebas existentes al inicio | 1 | — |
+| Líneas de código | 431 | 389 |
+| Mantenibilidad SonarQube · issues | A · 10 | A · 1 |
+| Deuda técnica · ratio | 89 min · 0,7 % | 5 min · 0,0 % |
+| Issues de seguridad · hotspots | 7 · 0 | 1 · 0 (inyección SQL cerrada, 0 bugs) |
+| Duplicación | 0,0 % | 0,0 % |
+| Cobertura de pruebas (SonarQube) | — (sin pruebas en CI) | 99,7 % |
+| V(G) máxima con Ruff | 13 (`reservar`) · 5 (`cancelar`) | 6 (`_validar_fecha_hora`, cumple RC-4 ≤ 7) |
+| Hotspot `servicio_citas.py` · arquitectura | 240 · 15 (16×) | Retirado · 3/3 contratos `import-linter` |
+| Bus factor de `servicio_citas.py` | 80 % · Marta 8/10 | Mitigado: código repartido por capas + `CODEOWNERS` + ADR 0001–0003 |
+| Mensajes Conventional Commits | 4/15 | 100 % de los PR nuevos del Lab 2 |
+| Pruebas automáticas | 1 | 49 (33 caracterización + 16 unitarias sin Docker) |
 
 En el Lab 5 añadiré los SLI y SLO de producción y revisaré si las medidas de calidad mejoraron respecto a esta línea base.
 

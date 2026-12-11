@@ -1,6 +1,6 @@
 # ADR-0001: Separar citas-api con puertos y adaptadores
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada
 - **Fecha:** 2026-12-10
 - **Decisores:** Autor del servicio, revisor asignado y profesor como Tech Lead
 
