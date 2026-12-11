@@ -173,6 +173,10 @@ No detectó la inyección SQL porque pasé la revisión sobre `main` después de
 
 Comprobar todas sus afirmaciones sin la suite de caracterización habría sido mucho más lento y arriesgado: habría tenido que levantar la API y lanzar peticiones `curl` a mano para cada caso (el solapamiento de las 10:15, cardiología a las 19:30, si Mailpit acepta o no TLS...). Teniendo ya las 33 pruebas de caracterización en verde y `main.py` delante, en unos diez minutos pude verificar qué comentarios eran ciertos, cuáles romperían comportamiento fijado y cuál no ocurría en la API real.
 
+### Cómo fue la sesión 2
+
+El 10 de diciembre cerré el Plan de ACS v0.1 con `ADR-0001` (PR #10), monté toda la suite de caracterización en `test_reservar.py`, `test_horario.py` y `test_cancelar_historial.py` (PR #13, abriendo el Issue #11 para el solapamiento en cardiología) y cerré la inyección SQL de `historial()` primero en rojo (`E7a`) y luego en verde (`E7b` y `E6` en el PR #16), cerrando el borrador privado de *advisory* con versión parcheada `1.0.0`. Después hice la revisión estructural y la auditoría de `E8` en el PR #18. Marcos dejó comentarios con Conventional Comments en el plan, la caracterización y el arreglo de seguridad, y los resolvimos antes de fusionar.
+
 ## Sesión 3 (Partes G y H)
 
 ### ✎ G.2: de las flechas rojas a los puertos y por qué el reloj es un puerto
@@ -206,6 +210,10 @@ Aunque en la prueba de fuego solo añadí `import smtplib` y `from sqlalchemy im
 
 Pasa porque `import-linter` construye el grafo completo de importaciones y comprueba las dependencias **transitivas**, no solo los `import` escritos directamente en cada archivo. Como `citas_api.aplicacion.citas` importa `citas_api.dominio.modelos` (línea 5), y `modelos` pasó a importar `smtplib` y `sqlalchemy`, la capa de aplicación acaba arrastrando esas dos librerías de forma indirecta (`aplicacion.citas -> dominio.modelos -> smtplib / sqlalchemy`). Eso demuestra que una sola dependencia colada en el núcleo contamina a todas las capas que dependen de él y que, sin un analizador del grafo de imports, ese acoplamiento indirecto es muy fácil que se escape en una revisión manual de un PR.
 
+### Cómo fue la sesión 3
+
+Refactoricé `citas-api` a puertos y adaptadores en cinco commits pequeños dentro del PR #20 (`dominio`, `aplicacion`, `adaptadores`, `api/app.py` + `main.py` y borrado de `servicio_citas.py`), cuidando mantener los puertos locales (`15432` y `11025`) del entorno de Docker y dividiendo `_validar_fecha_hora` para que ninguna función pasara de V(G) 7 (`RC-4`). Las 33 pruebas de caracterización pasaron en verde sin cambiar nada (`E9`). Después añadí las 16 pruebas unitarias con dobles en el PR #22, medí tiempos (`52,7 ms` frente a `1,1 ms`, `E10a`) y comprobé que pasan con Docker parado (`E10b`). Por último añadí los tres contratos de `import-linter` y `ADR-0002` en el PR #24, verificando en rojo (`E11a`) y en verde (`E11b`).
+
 ## Sesión 4 (Partes I y J)
 
 ### ✎ I.4: Trivy en el pipeline frente a Dependabot
@@ -214,3 +222,9 @@ Trivy y Dependabot se complementan porque avisan en **momentos distintos** del c
 
 - **Ventaja de Trivy en el pipeline (G1):** actúa como un freno automático en cada Pull Request. Si un cambio introduce una dependencia vulnerable o intenta fusionar código con una CVE alta o crítica que ya tiene parche, Trivy pone el check en rojo y **bloquea la fusión antes de que entre en `main`** (como pasó en `E13a` con `python-multipart`). Además analiza directamente el `requirements.txt` exacto del commit que se está probando.
 - **Ventaja de Dependabot frente a Trivy:** vigila el repositorio **de forma continua** aunque nadie abra ningún PR ni toque el código. Si hoy una dependencia está limpia y mañana se publica una CVE nueva que le afecta, Trivy no se enteraría hasta que alguien abriera un Pull Request (o disparara el workflow), mientras que Dependabot salta solo al día siguiente, crea la alerta en la pestaña *Security* y abre un PR con la actualización propuesta. Luego el ingeniero decide si aceptar la subida o, como hicimos con `python-multipart` en `ADR-0003`, eliminar la dependencia porque no se usa.
+
+### Cómo fue la sesión 4
+
+Activé `pre-commit` (G0), la regla propia de Semgrep (`.semgrep/reservasalud.yml`), el workflow de GitHub Actions (`calidad.yml`), SonarQube Cloud desde CI (`SONAR_TOKEN` y análisis automático desactivado) y `CODEOWNERS` en el PR #26. Trivy bloqueó el primer intento por las 4 CVE altas de `python-multipart` (`E13a`); comprobé que ningún archivo ni paquete la usaba, la quité de `requirements.in`, regeneré `requirements.txt`, escribí `ADR-0003` y cerré el PR #5 de Dependabot. Con eso pasaron los cuatro checks en verde (`E13b`) y Marcos aprobó el PR #26.
+
+Después endurecí el ruleset `main protegida` con 1 aprobación de CODEOWNERS y los cuatro checks obligatorios, y ejecuté las pruebas de fuego sin fusionar: `E12a`/`E12b` para G0, `E14a` en el PR #27 para Semgrep y `E14b`/`E14c` en el PR #28 para G3. Por último actualicé el plan en §7 y §12 con los números de v1.0.0 (`389` líneas, deuda `0,0 %`, cobertura `99,7 %`, `V(G)` máx. `6`, `49` pruebas), pasé `ADR-0001` a `Aceptada` y subí `pyproject.toml` a `1.0.0`.
